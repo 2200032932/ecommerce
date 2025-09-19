@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+  <h1>Checkout</h1>
+
+  <h3>Your Order:</h3>
+  <ul>
+    {% for item in cart %}
+      <li>{{ item.product.name }} × {{ item.quantity }} — ₹{{ item.total_price }}</li>
+    {% endfor %}
+  </ul>
+  <p><strong>Total: ₹{{ cart.get_total_price }}</strong></p>
+
+  <hr>
+
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Place Order (Cash on Delivery)</button>
+  </form>
+{% endblock %}

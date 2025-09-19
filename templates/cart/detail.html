@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Your Cart</h1>
+
+{% if cart %}
+  <table border="1" cellspacing="0" cellpadding="10">
+    <tr>
+      <th>Product</th>
+      <th>Image</th>
+      <th>Quantity</th>
+      <th>Price</th>
+      <th>Total</th>
+      <th></th>
+    </tr>
+
+    {% for item in cart %}
+    <tr>
+      <td>{{ item.product.name }}</td>
+      <td>
+        {% if item.product.image %}
+          <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" width="80">
+        {% else %}
+          📦
+        {% endif %}
+      </td>
+      <td>
+        <form action="{% url 'cart:cart_update' item.product.id %}" method="post">
+          {% csrf_token %}
+          <input type="number" name="quantity" value="{{ item.quantity }}" min="1" style="width:60px;">
+          <button type="submit">Update</button>
+        </form>
+      </td>
+      <td>₹{{ item.price }}</td>
+      <td>₹{{ item.total_price }}</td>
+      <td>
+        <a href="{% url 'cart:cart_remove' item.product.id %}">Remove</a>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+
+  <p><strong>Total: ₹{{ cart.get_total_price }}</strong></p>
+
+  <div style="margin-top: 20px; display:flex; gap:15px;">
+    <a href="/" style="padding:10px 20px;background:#f1f5f9;border-radius:6px;text-decoration:none;color:#1e293b;border:1px solid #cbd5e1;">
+      ← Continue Shopping
+    </a>
+
+    <a href="{% url 'orders:order_create' %}" style="padding:10px 20px;background:linear-gradient(135deg,#3b82f6,#1d4ed8);border-radius:6px;text-decoration:none;color:white;font-weight:bold;">
+  💳 Checkout
+</a>
+
+  </div>
+{% else %}
+  <p>Your cart is empty. <a href="/">Start shopping</a>.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+  <h1>⚠️ Payment Canceled</h1>
+  <p>Your payment was canceled. You can try again or continue shopping.</p>
+
+  <div style="margin-top:20px;display:flex;gap:15px;">
+    <a href="/" style="padding:10px 20px;background:#f1f5f9;border-radius:6px;
+                       text-decoration:none;color:#1e293b;border:1px solid #cbd5e1;">
+      ← Continue Shopping
+    </a>
+    <a href="/cart/" style="padding:10px 20px;background:#3b82f6;color:white;
+                            text-decoration:none;border-radius:6px;">
+      🛒 Back to Cart
+    </a>
+  </div>
+{% endblock %}

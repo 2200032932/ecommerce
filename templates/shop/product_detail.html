@@ -1,0 +1,362 @@
+
+
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    .product-details-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 2rem;
+    }
+
+    .breadcrumb {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 2rem;
+        padding: 1rem 0;
+        color: #64748b;
+        font-size: 0.9rem;
+    }
+
+    .breadcrumb a {
+        color: #3b82f6;
+        text-decoration: none;
+        font-weight: 500;
+        transition: color 0.3s ease;
+    }
+
+    .breadcrumb a:hover {
+        color: #1d4ed8;
+    }
+
+    .breadcrumb-separator {
+        color: #cbd5e1;
+    }
+
+    .product-layout {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 3rem;
+        align-items: start;
+    }
+
+    .product-image-section {
+        position: sticky;
+        top: 2rem;
+    }
+
+    .product-image-container {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 1;
+        border-radius: 1rem;
+        overflow: hidden;
+        background: linear-gradient(135deg, #f8fafc, #e2e8f0);
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        border: 1px solid rgba(226, 232, 240, 0.5);
+    }
+
+    .product-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .product-image:hover {
+        transform: scale(1.05);
+    }
+
+    .product-image-placeholder {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        gap: 1rem;
+        color: #94a3b8;
+        font-size: 4rem;
+        background: linear-gradient(135deg, #f1f5f9, #e2e8f0);
+    }
+
+    .placeholder-text {
+        font-size: 1rem;
+        font-weight: 500;
+    }
+
+    .product-info-section {
+        padding: 1rem 0;
+    }
+
+    .product-title {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 1rem;
+        line-height: 1.2;
+        background: linear-gradient(135deg, #1e293b, #3b82f6);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .product-price-container {
+        margin-bottom: 2rem;
+        padding: 1.5rem;
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(59, 130, 246, 0.1));
+        border-radius: 1rem;
+        border: 1px solid rgba(16, 185, 129, 0.2);
+    }
+
+    .price-label {
+        font-size: 0.9rem;
+        color: #64748b;
+        font-weight: 500;
+        margin-bottom: 0.5rem;
+    }
+
+    .product-price {
+        font-size: 2rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, #059669, #10b981);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .product-description-container {
+        margin-bottom: 3rem;
+    }
+
+    .description-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #374151;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .product-description {
+        color: #4b5563;
+        line-height: 1.7;
+        font-size: 1.1rem;
+        padding: 1.5rem;
+        background: rgba(255, 255, 255, 0.7);
+        border-radius: 0.75rem;
+        border: 1px solid rgba(226, 232, 240, 0.5);
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2rem;
+    }
+
+    .back-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 1rem 2rem;
+        background: rgba(255, 255, 255, 0.9);
+        color: #475569;
+        text-decoration: none;
+        border-radius: 0.75rem;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        border: 1px solid rgba(226, 232, 240, 0.5);
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    .back-button:hover {
+        background: #f8fafc;
+        color: #1e293b;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .buy-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 1rem 2rem;
+        background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+        color: white;
+        text-decoration: none;
+        border-radius: 0.75rem;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 6px rgba(59, 130, 246, 0.2);
+        flex: 1;
+        justify-content: center;
+    }
+
+    .buy-button:hover {
+        background: linear-gradient(135deg, #1d4ed8, #1e40af);
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(59, 130, 246, 0.3);
+        color: white;
+    }
+
+    .product-features {
+        margin-top: 2rem;
+        padding: 1.5rem;
+        background: linear-gradient(135deg, rgba(139, 92, 246, 0.05), rgba(59, 130, 246, 0.05));
+        border-radius: 1rem;
+        border: 1px solid rgba(139, 92, 246, 0.1);
+    }
+
+    .features-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #374151;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .feature-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: #6b7280;
+        margin-bottom: 0.5rem;
+    }
+
+    /* Responsive design */
+    @media (max-width: 968px) {
+        .product-layout {
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+        
+        .product-image-section {
+            position: static;
+        }
+        
+        .product-title {
+            font-size: 2rem;
+        }
+        
+        .action-buttons {
+            flex-direction: column;
+        }
+    }
+
+    @media (max-width: 640px) {
+        .product-details-container {
+            padding: 1rem;
+        }
+        
+        .product-title {
+            font-size: 1.75rem;
+        }
+        
+        .product-price {
+            font-size: 1.5rem;
+        }
+        
+        .breadcrumb {
+            flex-wrap: wrap;
+        }
+    }
+</style>
+
+<div class="product-details-container">
+    <!-- Breadcrumb Navigation -->
+    <nav class="breadcrumb">
+        <a href="/">🏠 Home</a>
+        <span class="breadcrumb-separator">›</span>
+        <span>{{ product.name }}</span>
+    </nav>
+
+    <!-- Product Layout -->
+    <div class="product-layout">
+        <!-- Product Image Section -->
+        <div class="product-image-section">
+            <div class="product-image-container">
+                {% if product.image %}
+                    <img src="{{ product.image.url }}" alt="{{ product.name }}" class="product-image">
+                {% else %}
+                    <div class="product-image-placeholder">
+                        📦
+                        <div class="placeholder-text">No Image Available</div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Product Information Section -->
+        <div class="product-info-section">
+            <h1 class="product-title">{{ product.name }}</h1>
+            
+            <!-- Price Section -->
+            <div class="product-price-container">
+                <div class="price-label">💰 Price</div>
+                <div class="product-price">₹{{ product.price }}</div>
+            </div>
+
+            <!-- Description Section -->
+            <div class="product-description-container">
+                <h3 class="description-title">
+                    📝 Product Description
+                </h3>
+                {% if product.description %}
+                    <div class="product-description">{{ product.description }}</div>
+                {% else %}
+                    <div class="product-description">
+                        <em>No description available for this product.</em>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Product Features -->
+            <div class="product-features">
+                <h3 class="features-title">
+                    ✨ Product Features
+                </h3>
+                <div class="feature-item">
+                    <span>🚚</span>
+                    <span>Fast & Free Delivery</span>
+                </div>
+                <div class="feature-item">
+                    <span>🔒</span>
+                    <span>Secure Payment</span>
+                </div>
+                <div class="feature-item">
+                    <span>↩️</span>
+                    <span>Easy Returns</span>
+                </div>
+                <div class="feature-item">
+                    <span>🏆</span>
+                    <span>Quality Guaranteed</span>
+                </div>
+            </div>
+<!-- Action Buttons -->
+<div class="action-buttons">
+    <a href="/" class="back-button">
+        <span>←</span>
+        Back to Products
+    </a>
+
+    <form action="{% url 'cart:cart_add' product.id %}" method="post" style="flex:1;">
+        {% csrf_token %}
+        <button type="submit" class="buy-button">
+            <span>🛒</span>
+            Add to Cart
+        </button>
+    </form>
+</div>
+
+    
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

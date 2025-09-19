@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Chat Assistant{% endblock %}
+{% block content %}
+<script>
+(function(){
+  const chatForm = document.getElementById('chatForm');
+  const chatInput = document.getElementById('chatInput');
+  const chatbox = document.getElementById('chatbox');
+
+  function appendMessage(who, text){
+    const item = document.createElement('div');
+    item.style.margin = '8px 0';
+    if(who === 'user'){
+      item.innerHTML = `<div style="text-align:right; font-size:0.95rem;"><strong>You:</strong> ${escapeHtml(text)}</div>`;
+    } else {
+      item.innerHTML = `<div style="text-align:left; font-size:0.95rem;"><strong>Bot:</strong> ${escapeHtml(text)}</div>`;
+    }
+    chatbox.appendChild(item);
+    chatbox.scrollTop = chatbox.scrollHeight;
+  }
+
+  function escapeHtml(unsafe) {
+    return unsafe
+         .replaceAll('&', "&amp;")
+         .replaceAll('<', "&lt;")
+         .replaceAll('>', "&gt;");
+  }
+
+  function getCsrfToken() {
+    // read from cookie (Django default)
+    const name = 'csrftoken';
+    const cookies = document.cookie.split(';').map(c=>c.trim());
+    for(const c of cookies){
+      if(c.startsWith(name+'=')) return decodeURIComponent(c.split('=')[1]);
+    }
+    return '';
+  }
+
+  chatForm.addEventListener('submit', async function(e){
+    e.preventDefault();
+    const text = chatInput.value.trim();
+    if(!text) return;
+    appendMessage('user', text);
+    chatInput.value = '';
+
+    // show typing indicator
+    appendMessage('bot', '…');
+
+    try {
+      const resp = await fetch("{% url 'chat_api' %}", {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': getCsrfToken(),
+        },
+        body: JSON.stringify({message: text})
+      });
+      const data = await resp.json();
+
+      // replace last bot '…' with actual reply
+      // remove last node if it's the typing dot
+      const items = chatbox.children;
+      if(items.length && items[items.length-1].textContent.trim() === 'Bot: …'){
+        chatbox.removeChild(items[items.length-1]);
+      }
+
+      appendMessage('bot', data.reply || "Sorry, no reply.");
+    } catch(err){
+      // replace typing with error
+      appendMessage('bot', 'Network error — try again.');
+      console.error(err);
+    }
+  });
+})();
+</script>
+
+  <h1 id="card-title">Assistant</h1>
+  <p class="lead">Ask the assistant about the site or auth. This is a simple demo bot.</p>
+
+  <div id="chatbox" style="background: rgba(0,0,0,0.02); border-radius:12px; padding:1rem; max-height:320px; overflow:auto; border:1px solid rgba(255,255,255,0.03);">
+    <!-- messages will appear here -->
+  </div>
+
+  <form id="chatForm" style="margin-top:12px; display:flex; gap:8px;">
+    {% csrf_token %}
+    <input type="text" id="chatInput" placeholder="Say hi — ask about register/login..." style="flex:1; padding:10px 12px; border-radius:8px; border:1px solid rgba(255,255,255,0.04); background:transparent; color:inherit;" autocomplete="off" />
+    <button type="submit" class="signup-btn" style="padding:10px 14px; border-radius:8px;">Send</button>
+  </form>
+{% endblock %}
